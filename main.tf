@@ -41,11 +41,17 @@ resource "aws_sns_topic_subscription" "this" {
 # Create Lambda function with required permissions
 #
 module "lambda_function" {
-  source                 = "terraform-aws-modules/lambda/aws"
-  version                = "~> 7.17.0"
-  function_name          = "${var.name}-function"
-  description            = "updates target-group with IP from RDS db_instance(s)"
-  source_path            = "${path.module}/lambda/"
+  source        = "terraform-aws-modules/lambda/aws"
+  version       = "~> 7.17.0"
+  function_name = "${var.name}-function"
+  description   = "updates target-group with IP from RDS db_instance(s)"
+
+  # Prebuilt from lambda/ and published to S3 by density's
+  # rds-dns-lambda-artifact workflow: in-band packaging stamps a plan-time
+  # timestamp into null_resource.archive and never converges.
+  create_package      = false
+  s3_existing_package = var.s3_existing_package
+
   handler                = "elb_hostname_as_target.lambda_handler"
   runtime                = "python3.9"
   timeout                = 60

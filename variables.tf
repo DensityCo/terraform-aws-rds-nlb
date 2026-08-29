@@ -59,3 +59,12 @@ variable "tags" {
   type        = map(string)
   default     = {}
 }
+
+variable "s3_existing_package" {
+  description = "Prebuilt deployment package to deploy, built from lambda/ in this repo. Published by DensityCo/density .github/workflows/rds-dns-lambda-artifact.yml, which prints the three values to pin."
+  type = object({
+    bucket     = string
+    key        = string
+    version_id = string
+  })
+}
